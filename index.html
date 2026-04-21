@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoResponder Pro - Vendas</title>
+    <style>
+        :root {
+            --vermelho: #d32f2f;
+            --cinza-fundo: #f0f2f5;
+            --cinza-texto: #4a4a4a;
+            --branco: #ffffff;
+            --cinza-borda: #e1e1e1;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+        body { background-color: var(--cinza-fundo); display: flex; justify-content: center; height: 100vh; }
+
+        #app-container {
+            width: 100%; max-width: 450px; height: 100%;
+            background: var(--branco); display: flex; flex-direction: column;
+        }
+
+        /* Header Estilo AutoResponder */
+        header {
+            background: var(--vermelho); color: white; padding: 15px;
+            display: flex; align-items: center; justify-content: space-between;
+            font-weight: bold; box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        /* Janela de Chat */
+        #chat-window {
+            flex: 1; padding: 15px; overflow-y: auto;
+            display: flex; flex-direction: column; gap: 12px;
+            background-color: #e5ddd5; /* Cor clássica de fundo de chat */
+        }
+
+        .msg { max-width: 85%; padding: 10px 14px; border-radius: 12px; font-size: 14px; position: relative; }
+        .bot { background: white; align-self: flex-start; border-top-left-radius: 0; color: var(--cinza-texto); }
+        .user { background: var(--vermelho); color: white; align-self: flex-end; border-top-right-radius: 0; }
+
+        /* MENU INTERATIVO (LISTA) */
+        .interactive-menu {
+            margin-top: 10px; display: flex; flex-direction: column; gap: 5px;
+        }
+        .menu-option {
+            background: #fff; border: 1px solid var(--vermelho); color: var(--vermelho);
+            padding: 8px; border-radius: 6px; text-align: center;
+            cursor: pointer; font-weight: 500; transition: 0.2s;
+        }
+        .menu-option:hover { background: var(--vermelho); color: white; }
+
+        /* RESPOSTAS RÁPIDAS (CHIPS DESLIZANTES) */
+        .quick-scroll {
+            display: flex; overflow-x: auto; gap: 8px; padding: 10px;
+            background: white; border-top: 1px solid var(--cinza-borda);
+        }
+        .quick-scroll::-webkit-scrollbar { display: none; }
+        .chip {
+            background: #eee; padding: 6px 15px; border-radius: 20px;
+            white-space: nowrap; font-size: 13px; cursor: pointer; color: #555;
+        }
+
+        /* INPUT AREA */
+        footer {
+            padding: 10px; background: #f0f0f0; display: flex; align-items: center; gap: 10px;
+        }
+        input {
+            flex: 1; padding: 12px; border-radius: 25px; border: 1px solid #ccc; outline: none;
+        }
+        #btn-send {
+            background: var(--vermelho); color: white; border: none;
+            width: 45px; height: 45px; border-radius: 50%; cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div id="app-container">
+    <header>
+        <span>● AutoResponder Ativo</span>
+        <small>Vendas & Suporte</small>
+    </header>
+    
+    <div id="chat-window" id="chatWindow">
+        <div class="msg bot">
+            Olá! Eu sou o assistente da <b>LogiPro</b>. 
+            Como posso ajudar você hoje? Escolha uma opção:
+            <div class="interactive-menu">
+                <div class="menu-option" onclick="handleAction('1')">1. Orçamentos Rápidos</div>
+                <div class="menu-option" onclick="handleAction('2')">2. Localização da Loja</div>
+                <div class="menu-option" onclick="handleAction('3')">3. Suporte Técnico</div>
+                <div class="menu-option" onclick="handleAction('4')">4. Catálogo de Produtos</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="quick-scroll">
+        <div class="chip" onclick="handleAction('Promoções')">🔥 Promoções</div>
+        <div class="chip" onclick="handleAction('Horário')">🕒 Horário</div>
+        <div class="chip" onclick="handleAction('PIX')">💳 Pagamento</div>
+        <div class="chip" onclick="handleAction('Humano')">👤 Falar com Humano</div>
+    </div>
+
+    <footer>
+        <input type="text" id="userInput" placeholder="Digite um comando ou número...">
+        <button id="btn-send" onclick="sendText()">➤</button>
+    </footer>
+</div>
+
+<script>
+    const chatWindow = document.getElementById('chat-window');
+
+    function append(text, side) {
+        const div = document.createElement('div');
+        div.className = `msg ${side}`;
+        div.innerHTML = text;
+        chatWindow.appendChild(div);
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+    }
+
+    function sendText() {
+        const input = document.getElementById('userInput');
+        if(input.value.trim() !== "") {
+            handleAction(input.value);
+            input.value = "";
+        }
+    }
+
+    function handleAction(trigger) {
+        append(trigger, 'user');
+        
+        setTimeout(() => {
+            let response = "";
+            let menu = "";
+
+            // LÓGICA DE REGRAS DO AUTORESPONDER
+            if (trigger == '1' || trigger.toLowerCase().includes('orçamento')) {
+                response = "Para enviar um orçamento, por favor escolha a categoria:";
+                menu = `<div class="interactive-menu">
+                            <div class="menu-option" onclick="handleAction('Peças')">⚙️ Peças Hidráulicas</div>
+                            <div class="menu-option" onclick="handleAction('Serviços')">🛠️ Serviços de Solda</div>
+                        </div>`;
+            } 
+            else if (trigger == '2' || trigger.toLowerCase().includes('localização')) {
+                response = "Estamos localizados em **Viana, Luanda**. Deseja o link do Google Maps?";
+            }
+            else if (trigger == '4' || trigger.toLowerCase().includes('catálogo')) {
+                response = "Acesse nosso catálogo digital aqui: [Link_PDF]";
+            }
+            else if (trigger.includes('Horário')) {
+                response = "Atendemos de Segunda a Sexta, das 08h às 18h.";
+            }
+            else {
+                response = "Comando não reconhecido. Digite **MENU** para voltar ao início.";
+            }
+
+            append(response + (menu ? menu : ""), 'bot');
+        }, 800);
+    }
+</script>
+
+</body>
+</html>
